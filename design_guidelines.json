@@ -1,0 +1,174 @@
+{
+  "app_name": "Jornada Bíblica",
+  "personality": "4 Tactile / Playful",
+  "personality_one_liner": "A vibrant, gamified Bible learning journey blending the competitive fun of Trivia Crack with the structured, rewarding progression of Duolingo.",
+  "color": {
+    "surface": "#FFFFFF",
+    "onSurface": "#1E1B4B",
+    "surfaceSecondary": "#F8FAFC",
+    "onSurfaceSecondary": "#312E81",
+    "surfaceTertiary": "#E0E7FF",
+    "onSurfaceTertiary": "#3730A3",
+    "surfaceInverse": "#1E1B4B",
+    "onSurfaceInverse": "#FFFFFF",
+    "muted": "#64748B",
+    "brand": "#312E81",
+    "onBrand": "#FFFFFF",
+    "brandPrimary": "#4338CA",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#F59E0B",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#818CF8",
+    "onBrandTertiary": "#FFFFFF",
+    "success": "#10B981",
+    "onSuccess": "#FFFFFF",
+    "warning": "#F59E0B",
+    "onWarning": "#FFFFFF",
+    "error": "#F43F5E",
+    "onError": "#FFFFFF",
+    "info": "#3B82F6",
+    "onInfo": "#FFFFFF",
+    "border": "#E2E8F0",
+    "borderStrong": "#CBD5E1",
+    "divider": "#F1F5F9",
+    "category_pentateuco": "#3B82F6",
+    "category_historia": "#F97316",
+    "category_poeticos": "#A855F7",
+    "category_profetas": "#EF4444",
+    "category_evangelhos": "#22C55E",
+    "category_cartas": "#EAB308"
+  },
+  "typography": {
+    "displayFontFamily": "Nunito",
+    "textFontFamily": "Nunito",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous playful rhythm. Group items tightly (sm/md) but separate main sections with xl. Use oversized padding inside interactive cards to make them feel like tangible buttons.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 8,
+    "md": 16,
+    "lg": 24,
+    "pill": 999
+  },
+  "shadow_tier": "2",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": false,
+    "do's": [],
+    "dont's": [
+      "Avoid blur and glassmorphism. This is a tactile/playful app, which relies on solid, chunky 3D-like cards and opaque surfaces rather than translucent luxury effects."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Início",
+      "purpose": "Main hub featuring the Roulette mode (6 categories + crown) and access to Daily Challenges.",
+      "states": {
+        "loading": "A spinning Trivia-Crack style wheel outline.",
+        "empty": "N/A - the roulette is always available.",
+        "error": "Failed to load daily challenges. Retry button styled as a chunky pill."
+      },
+      "layout": "Header with lives/hearts and coin counts. Center focus is a large, colorful 7-slice roulette wheel (6 categories + 1 crown slice). Below the wheel, a bold primary CTA to spin. A bottom card hosts the 'Desafio Diário' (Daily Challenge) with a progress bar and XP reward."
+    },
+    {
+      "name": "Fases",
+      "purpose": "A vertical, Duolingo-style path for the campaign mode.",
+      "states": {
+        "loading": "Skeleton nodes snaking down the screen.",
+        "empty": "N/A - always populated.",
+        "error": "Could not sync progress. Chunky retry button."
+      },
+      "layout": "Vertical ScrollView with an SVG or dashed path connecting circular phase nodes. Nodes use category colors based on the level's theme. Completed nodes are bright with stars/crowns; upcoming nodes are locked/grayed out. Use floating clouds or decorative background elements."
+    },
+    {
+      "name": "Duelo 1v1",
+      "purpose": "Real-time matchmaking view and gameplay interface against a bot.",
+      "states": {
+        "loading": "Bouncing avatars searching for opponent...",
+        "empty": "No active duels, show a 'Find Opponent' hero card.",
+        "error": "Connection lost. Retry matchmaking."
+      },
+      "layout": "Split-screen header: Player avatar on left vs Opponent on right with a 'VS' badge and score bars. Below, the question card in white, followed by 4 chunky answer buttons. Bottom area holds lifelines (50/50, Dica, +15s) in small pill chips."
+    },
+    {
+      "name": "Ranking",
+      "purpose": "Leaderboard showing XP rankings and current league.",
+      "states": {
+        "loading": "List skeleton.",
+        "empty": "No ranked players. 'Play your first game to rank up!' illustration.",
+        "error": "Failed to fetch leaderboard."
+      },
+      "layout": "Top section shows a podium for Top 3 players (gold, silver, bronze borders). Below is a vertically scrolling list of players. Highlight the current user's row with brandTertiary background. Top bar indicates the current League (e.g., Bronze, Prata, Ouro) with a countdown timer for reset."
+    },
+    {
+      "name": "Perfil",
+      "purpose": "User stats, avatar customization, and achievements.",
+      "states": {
+        "loading": "Profile skeleton.",
+        "empty": "N/A",
+        "error": "Could not load profile. Retry button."
+      },
+      "layout": "Hero section with large user avatar and a progress bar to the next level. Grid of key stats (Games won, Win rate, Current Streak). Bottom section is a 2-column grid of achievement badges (Conquistas), using muted colors for locked and vibrant category colors for unlocked."
+    },
+    {
+      "name": "Quiz / Learning Card Modal",
+      "purpose": "Displays Bible reference, correct answer context, and chapter reading option after a question.",
+      "states": {
+        "loading": "Spinner.",
+        "empty": "N/A",
+        "error": "Failed to load verse."
+      },
+      "layout": "A bottom sheet or full-screen modal. Large success/error header (Emerald/Coral). The learning card displays the Bible verse reference, a short explanation, and a secondary CTA 'Ler Capítulo' (Read Chapter) which expands the text."
+    }
+  ],
+  "images": {
+    "hero_roulette_bg": {
+      "url": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop",
+      "dark": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop",
+      "alt": "Abstract vibrant background for the roulette screen"
+    },
+    "empty_state_illustration": {
+      "url": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=2667&auto=format&fit=crop",
+      "dark": "https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=2667&auto=format&fit=crop",
+      "alt": "Playful empty state placeholder"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Implement a 'Tactile / Playful' aesthetic. Buttons should feel chunky and pressable. Use a slight bottom border (e.g., borderBottomWidth: 4) on primary buttons to simulate 3D depth, which compresses on press.",
+    "Strictly adhere to the requested color palette: Deep royal blue/indigo base, gold accents, emerald for correct, coral for wrong. Use the 6 specific category colors for the roulette slices, nodes in the 'Fases' path, and achievement badges.",
+    "For Dark Mode: The user requested a Light/Dark toggle. In dark mode, invert the surface colors (e.g., surface becomes #1E1B4B, onSurface becomes #FFFFFF) but keep the vibrant category colors and brandPrimary intact. Ensure contrast is maintained.",
+    "The 'Fases' screen must mimic Duolingo's vertical path. Use a ScrollView with absolute positioned nodes connected by an SVG line or dashed borders.",
+    "The 'Início' screen features a 7-slice roulette. Implement this using an SVG pie chart or rotated views, with a spin animation using react-native-reanimated.",
+    "Use 'Nunito' for all typography to maintain the friendly, rounded game aesthetic.",
+    "Ensure all interactive elements have a minimum touch target of 44x44pt.",
+    "Include haptic feedback on button presses, roulette spins, and correct/incorrect answer reveals."
+  ]
+}

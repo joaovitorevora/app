@@ -1,0 +1,53 @@
+{
+  "summary": "First full test of Jornada Bíblica (backend + Expo web preview at 375x667). Backend: 24 pytest tests (auth register/login/guest/link/forgot(MOCKED dev_code)/reset, /me GET/PUT, stages unlock, game start heart use/402/403, finish stars/xp/coins, daily double XP once/day, roleta crown meter+badge, powerups 402, verse-of-day, hearts refill once/day, bible chapter, dynamic questions, leaderboards, WS duel: invalid token, quick match->bot ~10s, private room 7 rounds + match_end review/rewards, disconnect forfeit). 23/24 passed in the parallel run. The one failure was quick-match getting a non-bot opponent once (flaky), and it passed 2/2 when run alone. Frontend: login (incl. wrong password error), register, guest, forgot->reset->login, session kept after reload, 5 tabs, home cards, Fases path (locked stage toast), stage play with 50/50/Dica/+15s, learning card, Ler Capítulo modal (ACF text, highlighted verse), result stars/XP/coins/achievement, daily challenge, roleta spin + crown pick + question, full quick-match duel vs Discípulo Virtual (7 rounds, ~107s) to end screen with review + Revanche, private room create/invalid join, ranking 3 tabs, edit avatar/username, guest link account, logout, 0-hearts screen + refill via Versículo do Dia: all work. Main problems: the dark mode toggle does nothing on web, game/finish and roleta/answer are trusted without server checks (exploitable), roleta/answer returns 500 for an invalid category when crown=true, and the emote bubble in the duel is clipped. No deprecated Expo packages found (no expo-av/expo-barcode-scanner/expo-background-fetch).",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/game/finish", "issue": "There is no server-side game session. It accepts any stage_id, including locked ones, and any results list. Confirmed: a new guest posted stage_id=18 with 1 fake result {qid:'x',correct:true} and got 3 stars, +30 XP and +20 coins. Stage 18 then shows stars=3 while unlocked=false. XP/coins can be farmed without limit and the campaign unlock can be skipped.", "priority": "HIGH"},
+      {"endpoint": "POST /api/roleta/answer", "issue": "Returns 500 KeyError when category is not a valid key and crown=true (BADGE_CHARACTERS[x.category], server.py:471). The category needs validating against CATEGORIES (400).", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/roleta/answer", "issue": "crown=true is trusted. A badge was granted with crown_meter=0 (Daniel), so all 6 badges can be farmed. The 'coroado' achievement is also not returned in new_achievements, because the badge is added after apply_results computes achievements (server.py:475-479)."},
+      {"endpoint": "POST /api/game/start mode=daily", "issue": "The 2 dynamic questions use the global random in bible.dynamic_question, not the seeded per-day rng. They differ on every call and for every user, while the 8 bank questions are fixed for the day."},
+      {"endpoint": "WS /api/ws/duel quick", "issue": "Flaky: once, during the parallel pytest run, quick match paired with a non-bot opponent instead of the 10s bot fallback. Possibly a stale queue entry (a dead socket the server has not noticed) or another user who was online at the time. Not reproduced in 2 isolated runs. Also: a non-int 'choice' or a non-JSON frame raises in the receive loop and drops the socket (duel.py:297)."},
+      {"endpoint": "POST /api/auth/reset-password", "issue": "No attempt limit on the 6-digit code (brute-forceable). The flow is MOCKED via dev_code."},
+      {"endpoint": "GET /api/leaderboard", "issue": "Guest accounts with 0 XP (Convidado####) fill the leaderboard (33 rows, most of them guests). Consider excluding guests or requiring xp>0."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Settings dark mode", "issue": "The switch toggles (checked=true) but the theme stays light. RCA: setColorScheme uses Appearance.setColorScheme (src/theme.ts:77-79), which is a no-op on react-native-web, and useTheme reads useColorScheme(). Fix: keep a prefs.dark override in context and use it in useTheme.", "testID": "dark-mode-switch", "priority": "MEDIUM"},
+      {"component": "Duel emote bubble", "issue": "The emote bubble is position:absolute bottom:-18 under the HUD (duel-match.tsx:288). The round content covers it and only a sliver is visible below the header.", "testID": "emote-bubble", "priority": "LOW"},
+      {"component": "Auth stack after logout", "issue": "After logout there are 2 login screens in the DOM (2 login-email-input elements; the first is hidden). The auth screens are stacked instead of replaced.", "testID": "login-email-input", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Fases tab header", "issues": ["The title 'Trilha Bíblica' is cut off as 'Trilha Bíbl...' at 375px by the streak/hearts/coins pills."]},
+      {"screen": "Duel match", "issues": ["There is no in-match exit/forfeit button. Leaving is only possible with the device back gesture, which is not available on web."]}
+    ],
+    "react_native_issues": [
+      {"component": "Reanimated layout animation", "issue": "Expo logs repeatedly warn: Property 'transform' of AnimatedComponent(View) may be overwritten by a layout animation. Wrap the view in an animated wrapper (likely the roleta wheel or entering-animated cards)."}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_jornada_api.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Validate /api/game/finish on the server: require the stage to be unlocked, store the served question ids at /game/start (session id) and only accept matching qids, with a result count equal to the questions served.",
+    "Validate the category in /api/roleta/answer (400 for an invalid one) and check crown_meter>=3 (or a server-issued crown spin) before granting a badge. Compute new_achievements after adding the badge.",
+    "Make dark mode work on web: use a prefs-based override in useTheme instead of relying on Appearance.setColorScheme.",
+    "Use the seeded rng for the dynamic questions in the daily challenge so it is the same for everyone that day.",
+    "Make the duel WS loop robust to malformed messages (try/except per message). Investigate the stale quick-match queue entries.",
+    "Fix the emote bubble clipping and add an in-match leave/forfeit button in duel-match.tsx.",
+    "Replace (not push) the login route on logout. Consider hiding 0-XP guests from the leaderboard."
+  ],
+  "critical_code_review_comments": [
+    "Single-player answers are validated on the client (correct_index is in the payload). Combined with an unvalidated /game/finish, the whole economy (XP, coins, stars, leaderboards) can be spoofed.",
+    "server.py imports duel after the app is defined (import in the middle of the module), and the `_ = secrets` placeholder is dead code.",
+    "The 60s cleanup sleep inside Match.finish keeps a task alive per match. This is fine at MVP scale."
+  ],
+  "updated_files": ["/app/backend/tests/test_jornada_api.py"],
+  "success_rate": {"backend": "96% (23/24; the 1 flaky test passes when run alone)", "frontend": "~92% (all flows work except the dark mode theme switch on web)"},
+  "seed_data_creation": "Created TEST_ registered users (test_<hex>@jornada.com, test_link_*, test_ui_62023@jornada.com, test_guestlink_*) and many guest users through the API/UI. No delete endpoint exists, so they were not removed. Seed user teste@jornada.com was not modified except gameplay progress (stage 1 played, roleta answers, daily challenge done today, 1 duel loss, coins/hearts changed).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use :visible in selectors (duplicate screens stay in the DOM). Tab testIDs: tab-index, tab-fases, tab-duelo, tab-ranking, tab-perfil. After a 50/50, the removed options are unmounted (option-0 may not exist). The hearts refill happens when the Versículo do Dia modal closes. Run pytest with -n 0 for the WS quick-match test (pytest.ini uses xdist). A full duel takes about 110s in the browser.",
+  "rca_of_issue": "Dark mode: Appearance.setColorScheme is not implemented on react-native-web, so useColorScheme never changes. roleta 500: KeyError at BADGE_CHARACTERS[x.category] (server.py:471), seen in backend.err.log."
+}
